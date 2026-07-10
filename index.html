@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Impacto del terremoto de La Guaira — Estimaciones NSUM</title>
+<meta name="description" content="Estimaciones del impacto humano del terremoto del 24 de junio de 2026 en La Guaira (Venezuela) mediante encuestas indirectas (Network Scale-Up Method).">
+
+<!-- Tipografías -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+<!-- Chart.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<style>
+  :root{
+    --tinta:#1e2a32;        /* texto principal */
+    --tinta-suave:#5b6b75;  /* texto secundario */
+    --fondo:#f7f9fa;
+    --panel:#ffffff;
+    --linea:#e2e8ec;
+    --mar:#0e6b70;          /* acento principal (teal La Guaira) */
+    --mar-claro:#e3f0f0;
+    --ambar:#b45f1d;        /* llamada a la accion */
+    --ambar-claro:#fdf1e4;
+    /* colores por metodo (categoricos, accesibles) */
+    --c-median:#0e6b70;
+    --c-huber:#c9722e;
+    --c-myriad:#5b8c5a;
+    --c-romedian:#6b5b95;
+    --c-rohuber:#b5485d;
+    font-size:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+
+  body{
+    font-family:'Source Sans 3',system-ui,sans-serif;
+    color:var(--tinta);
+    background:var(--fondo);
+    line-height:1.55;
+  }
+  a{color:var(--mar)}
+  a:focus-visible,button:focus-visible{outline:3px solid var(--mar);outline-offset:2px}
+
+  .contenedor{max-width:1100px;margin:0 auto;padding:0 1.25rem}
+
+  /* ---------- Cabecera ---------- */
+  header{
+    background:var(--panel);
+    border-bottom:1px solid var(--linea);
+    padding:2.5rem 0 2rem;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--mar);margin-bottom:.6rem;
+  }
+  h1{
+    font-family:'Archivo',sans-serif;font-weight:800;
+    font-size:clamp(1.7rem,4.5vw,2.6rem);
+    line-height:1.12;letter-spacing:-.01em;max-width:20ch;
+  }
+  .sub{color:var(--tinta-suave);max-width:62ch;margin-top:.8rem}
+  .meta{
+    display:flex;flex-wrap:wrap;gap:.6rem 1.6rem;margin-top:1.2rem;
+    font-family:'IBM Plex Mono',monospace;font-size:.82rem;color:var(--tinta-suave);
+  }
+  .meta strong{color:var(--tinta);font-weight:600}
+
+  /* ---------- Aviso muestra pequena ---------- */
+  .aviso{
+    background:var(--ambar-claro);border:1px solid #f0d9bd;border-radius:10px;
+    padding:1rem 1.2rem;margin:1.6rem 0 0;font-size:.95rem;
+  }
+  .aviso strong{color:var(--ambar)}
+
+  /* ---------- Resumen: rangos entre metodos ---------- */
+  section{padding:2.6rem 0}
+  h2{
+    font-family:'Archivo',sans-serif;font-weight:700;font-size:1.35rem;
+    margin-bottom:.4rem;
+  }
+  .h2-nota{color:var(--tinta-suave);font-size:.95rem;max-width:70ch;margin-bottom:1.4rem}
+
+  .tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem}
+  .tarjeta{
+    background:var(--panel);border:1px solid var(--linea);border-radius:12px;
+    padding:1.1rem 1.2rem;
+  }
+  .tarjeta h3{font-size:.95rem;font-weight:600;margin-bottom:.55rem}
+  .rango{
+    font-family:'IBM Plex Mono',monospace;font-weight:600;
+    font-size:1.15rem;color:var(--mar);
+  }
+  .rango small{display:block;font-weight:400;font-size:.75rem;color:var(--tinta-suave);margin-top:.2rem}
+  .barra{
+    position:relative;height:8px;background:var(--mar-claro);border-radius:99px;
+    margin-top:.7rem;overflow:hidden;
+  }
+  .barra span{position:absolute;top:0;bottom:0;background:var(--mar);border-radius:99px;opacity:.85}
+
+  /* ---------- Graficas ---------- */
+  .graficas{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:1.2rem}
+  @media (max-width:520px){ .graficas{grid-template-columns:1fr} }
+  .grafica{
+    background:var(--panel);border:1px solid var(--linea);border-radius:12px;
+    padding:1.1rem 1.2rem 0.9rem;
+  }
+  .grafica h3{font-size:1rem;font-weight:600;margin-bottom:.6rem}
+  .grafica .lienzo{position:relative;height:300px}
+
+  /* ---------- Metodologia ---------- */
+  .metodologia{background:var(--panel);border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
+  .metodologia p{max-width:72ch;margin-bottom:.9rem}
+  .enlace-paper{
+    display:inline-block;margin-top:.4rem;padding:.55rem 1rem;
+    border:1.5px solid var(--mar);border-radius:8px;color:var(--mar);
+    text-decoration:none;font-weight:600;font-size:.95rem;
+  }
+  .enlace-paper:hover{background:var(--mar-claro)}
+
+  /* ---------- Participa ---------- */
+  .participa{
+    background:var(--mar);color:#f2f8f8;border-radius:16px;
+    padding:2.2rem 2rem;margin:1rem 0 2.4rem;
+  }
+  .participa h2{color:#fff}
+  .participa p{max-width:68ch;margin:.6rem 0 1.2rem;color:#dcecec}
+  .boton-encuesta{
+    display:inline-block;background:#fff;color:var(--mar);
+    padding:.8rem 1.5rem;border-radius:10px;font-weight:700;
+    text-decoration:none;font-size:1.02rem;
+  }
+  .boton-encuesta:hover{background:var(--mar-claro)}
+  .participa .dato-n{
+    font-family:'IBM Plex Mono',monospace;font-size:.85rem;color:#bcdada;margin-top:1rem;
+  }
+
+  /* ---------- Pie ---------- */
+  footer{
+    border-top:1px solid var(--linea);padding:1.6rem 0 2.4rem;
+    color:var(--tinta-suave);font-size:.88rem;
+  }
+  footer a{color:var(--tinta-suave)}
+
+  .error-carga{
+    background:#fdecec;border:1px solid #f2c4c4;border-radius:10px;
+    padding:1rem 1.2rem;color:#8c2f2f;display:none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="contenedor">
+    <p class="eyebrow">Encuestas indirectas · Network Scale-Up Method</p>
+    <h1>Impacto del terremoto de La&nbsp;Guaira</h1>
+    <p class="sub">
+      Estimaciones del número de personas afectadas por los terremotos del
+      24 de junio de 2026 en el estado La Guaira (Venezuela), calculadas a
+      partir de encuestas anónimas sobre la red de contactos de cada
+      participante y estimadores estadísticos robustos.
+    </p>
+    <div class="meta">
+      <span>Actualizado: <strong id="meta-fecha">—</strong></span>
+      <span>Encuestas válidas: <strong id="meta-n">—</strong></span>
+      <span>Población de referencia: <strong id="meta-pop">—</strong></span>
+    </div>
+    <div class="aviso" id="aviso-muestra">
+      <strong>Estimaciones preliminares.</strong> Estos resultados se basan
+      todavía en una muestra pequeña de encuestas, por lo que los valores
+      pueden variar de forma importante a medida que llegan más respuestas.
+      Cuantas más personas participen, más fiables serán las cifras.
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ========== Resumen actual ========== -->
+  <section class="contenedor">
+    <h2>Situación estimada a día de hoy</h2>
+    <p class="h2-nota">
+      Cada indicador se estima con varios métodos estadísticos independientes.
+      En lugar de un único número, mostramos el <strong>rango entre métodos</strong>:
+      una lectura honesta de la incertidumbre con los datos disponibles.
+    </p>
+    <div class="error-carga" id="error-carga">
+      No se han podido cargar los datos (<code>estimaciones.json</code>).
+      Comprueba que el archivo está publicado junto a esta página y vuelve a recargar.
+    </div>
+    <div class="tarjetas" id="tarjetas"></div>
+  </section>
+
+  <!-- ========== Graficas ========== -->
+  <section class="contenedor">
+    <h2>Evolución de las estimaciones</h2>
+    <p class="h2-nota">
+      Cada punto usa <em>todas</em> las encuestas recibidas hasta esa fecha
+      (muestra acumulada), de modo que las curvas se van estabilizando a
+      medida que crece el número de respuestas. Una línea por método.
+    </p>
+    <div class="graficas" id="graficas"></div>
+  </section>
+
+  <!-- ========== Metodologia ========== -->
+  <section class="metodologia">
+    <div class="contenedor">
+      <h2>¿Cómo se calculan estas cifras?</h2>
+      <p>
+        Usamos el <strong>Network Scale-Up Method (NSUM)</strong>: en lugar de
+        preguntar a cada persona por su situación, le preguntamos por la de la
+        gente que conoce. Cada participante indica cuántas personas conoce en
+        total y cuántas de ellas han fallecido, están heridas, desaparecidas o
+        han perdido su vivienda. La proporción observada en miles de contactos
+        permite estimar la magnitud en toda la población, con muchas menos
+        encuestas que un sondeo tradicional.
+      </p>
+      <p>
+        Como las respuestas individuales pueden contener errores o valores
+        extremos, aplicamos varios <strong>estimadores robustos</strong>
+        (Median, Huber, Myriad y sus variantes) y publicamos el rango completo
+        de resultados en lugar de una única cifra.
+      </p>
+      <p style="margin-top:.9rem;font-size:.9rem;color:var(--tinta-suave)">
+        <strong>Referencia:</strong> Díaz-Aranda, S., Ramírez, J. M., Aguilar, J.,
+        Lillo, R. E., &amp; Anta, A. F. (2026). Robust network scale-up method
+        estimators. <em>Social Networks</em>, 84, 46-61.
+      </p>
+    </div>
+  </section>
+
+  <!-- ========== Participa ========== -->
+  <section class="contenedor">
+    <div class="participa">
+      <h2>Tu respuesta cuenta — literalmente</h2>
+      <p>
+        Todo lo que ves en esta página se ha construido con
+        <span id="participa-n">unas pocas</span> encuestas. Con ese tamaño de
+        muestra ya es posible producir estimaciones, pero cada nueva respuesta
+        reduce la incertidumbre y hace las cifras más útiles para quienes
+        coordinan la ayuda. La encuesta es anónima y se responde en menos de
+        cinco minutos. No hace falta estar en La Guaira: basta con conocer a
+        personas de la zona.
+      </p>
+      <a class="boton-encuesta" href="https://shorturl.at/p8Ucx" target="_blank" rel="noopener">
+        Responder la encuesta
+      </a>
+      <p class="dato-n" id="dato-n"></p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="contenedor">
+    Proyecto de estimación mediante encuestas indirectas ·
+    Datos actualizados automáticamente
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   Carga de datos y construccion de la pagina.
+   Espera el archivo estimaciones.json (generado por run_nsum.R)
+   publicado en la misma carpeta que este index.html.
+   ============================================================ */
+
+const TITULOS = {
+  Muertes:       "Fallecidos",
+  Heridos:       "Heridos que requirieron atención médica",
+  Desaparecidos: "Desaparecidos o sin localización confirmada",
+  SinVivienda:   "Perdieron su vivienda / vivienda inhabitable",
+  DanosVivienda: "Vivienda con daños visibles",
+  SinHospital:   "Centro de salud cercano cerrado o parcial"
+};
+
+const COLOR_METODO = {
+  Median:   getComputedStyle(document.documentElement).getPropertyValue('--c-median').trim(),
+  Huber:    getComputedStyle(document.documentElement).getPropertyValue('--c-huber').trim(),
+  Myriad:   getComputedStyle(document.documentElement).getPropertyValue('--c-myriad').trim(),
+  RoMedian: getComputedStyle(document.documentElement).getPropertyValue('--c-romedian').trim(),
+  RoHuber:  getComputedStyle(document.documentElement).getPropertyValue('--c-rohuber').trim()
+};
+const COLOR_FALLBACK = ['#0e6b70','#c9722e','#5b8c5a','#6b5b95','#b5485d','#3f6fa8'];
+
+const fmt = new Intl.NumberFormat('es-ES');
+
+/* Cache-buster: fuerza a leer siempre la ultima version publicada */
+fetch('estimaciones.json?t=' + Date.now())
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(construirPagina)
+  .catch(() => { document.getElementById('error-carga').style.display = 'block'; });
+
+function construirPagina(datos){
+  const serie = datos.serie || [];
+  if (serie.length === 0){
+    document.getElementById('error-carga').style.display = 'block';
+    return;
+  }
+  const ultima = serie[serie.length - 1];
+
+  /* ---- metadatos de cabecera ---- */
+  document.getElementById('meta-fecha').textContent =
+    (datos.actualizado || '').replace('T',' ');
+  document.getElementById('meta-n').textContent =
+    fmt.format(datos.n_encuestas_total || ultima.n_acum);
+  document.getElementById('meta-pop').textContent =
+    fmt.format(datos.poblacion_N) + ' hab.';
+
+  const nTotal = datos.n_encuestas_total || ultima.n_acum;
+  document.getElementById('participa-n').textContent =
+    'solo ' + fmt.format(nTotal);
+  document.getElementById('dato-n').textContent =
+    'Encuestas recibidas hasta ahora: ' + fmt.format(nTotal);
+
+  /* ---- tarjetas resumen: rango min-max entre metodos (ultima fecha) ---- */
+  const contTarjetas = document.getElementById('tarjetas');
+  for (const ind of (datos.indicadores || Object.keys(ultima.estimaciones))){
+    const est = ultima.estimaciones[ind];
+    if (!est) continue;
+    const vals = Object.values(est).filter(v => v !== null && isFinite(v));
+    if (vals.length === 0) continue;
+    const lo = Math.min(...vals), hi = Math.max(...vals);
+
+    const t = document.createElement('div');
+    t.className = 'tarjeta';
+    t.innerHTML =
+      '<h3>' + (TITULOS[ind] || ind) + '</h3>' +
+      '<div class="rango">' + fmt.format(lo) + ' – ' + fmt.format(hi) +
+      '<small>personas, según el método (' + vals.length + ' estimadores)</small></div>' +
+      '<div class="barra" aria-hidden="true"><span style="left:' +
+        (100 * lo / hi).toFixed(1) + '%;right:0"></span></div>';
+    contTarjetas.appendChild(t);
+  }
+
+  /* ---- graficas: una por indicador, una linea por metodo ---- */
+  const contGraf = document.getElementById('graficas');
+  const fechas = serie.map(p => p.fecha);
+  const metodos = datos.metodos ||
+    Object.keys(ultima.estimaciones[Object.keys(ultima.estimaciones)[0]] || {});
+
+  let ci = 0;
+  for (const ind of (datos.indicadores || Object.keys(ultima.estimaciones))){
+    const conjuntos = metodos.map((m, i) => ({
+      label: m,
+      data: serie.map(p => (p.estimaciones[ind] || {})[m] ?? null),
+      borderColor: COLOR_METODO[m] || COLOR_FALLBACK[i % COLOR_FALLBACK.length],
+      backgroundColor: COLOR_METODO[m] || COLOR_FALLBACK[i % COLOR_FALLBACK.length],
+      spanGaps: true,          /* une la linea por encima de valores null */
+      pointRadius: 3,
+      borderWidth: 2,
+      tension: 0.15
+    }));
+
+    /* si el indicador no tiene ningun dato, se omite la grafica */
+    if (conjuntos.every(c => c.data.every(v => v === null))) continue;
+
+    const caja = document.createElement('div');
+    caja.className = 'grafica';
+    caja.innerHTML = '<h3>' + (TITULOS[ind] || ind) + '</h3>' +
+                     '<div class="lienzo"><canvas></canvas></div>';
+    contGraf.appendChild(caja);
+
+    new Chart(caja.querySelector('canvas'), {
+      type: 'line',
+      data: { labels: fechas, datasets: conjuntos },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { position: 'bottom', labels: { boxWidth: 14, font: { size: 11 } } },
+          tooltip: {
+            callbacks: {
+              label: ctx => ' ' + ctx.dataset.label + ': ' +
+                            (ctx.parsed.y === null ? 'sin dato'
+                                                   : fmt.format(ctx.parsed.y) + ' personas'),
+              /* n acumulado de la fecha en el pie del tooltip */
+              footer: items => {
+                const p = serie[items[0].dataIndex];
+                return p ? 'Encuestas acumuladas: ' + p.n_acum : '';
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,   /* requisito: el eje empieza en 0 */
+            ticks: { callback: v => fmt.format(v) },
+            title: { display: true, text: 'Personas estimadas' }
+          },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+    ci++;
+  }
+}
+</script>
+</body>
+</html>
