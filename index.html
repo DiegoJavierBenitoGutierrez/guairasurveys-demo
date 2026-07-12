@@ -151,6 +151,19 @@
     background:#fdecec;border:1px solid #f2c4c4;border-radius:10px;
     padding:1rem 1.2rem;color:#8c2f2f;display:none;
   }
+
+  /* ---------- CTA compacto en cabecera ---------- */
+  .cta-cabecera{
+    display:flex;align-items:center;flex-wrap:wrap;gap:.9rem;
+    margin-top:1.3rem;
+  }
+  .boton-encuesta-cab{
+    display:inline-block;background:var(--mar);color:#fff;
+    padding:.75rem 1.4rem;border-radius:10px;font-weight:700;
+    text-decoration:none;font-size:1rem;
+  }
+  .boton-encuesta-cab:hover{background:#0a5559}
+  .cta-nota{color:var(--tinta-suave);font-size:.92rem}
 </style>
 </head>
 <body>
@@ -175,6 +188,12 @@
       todavía en una muestra pequeña de encuestas, por lo que los valores
       pueden variar de forma importante a medida que llegan más respuestas.
       Cuantas más personas participen, más fiables serán las cifras.
+    </div>
+    <div class="cta-cabecera">
+      <a class="boton-encuesta-cab" href="https://shorturl.at/p8Ucx" target="_blank" rel="noopener">
+        Responder la encuesta
+      </a>
+      <span class="cta-nota">Anónima, menos de 5 minutos. Tu respuesta cuenta — literalmente.</span>
     </div>
   </div>
 </header>
