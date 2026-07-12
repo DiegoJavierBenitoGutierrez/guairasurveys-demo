@@ -299,12 +299,13 @@ const TITULOS = {
 };
 
 const COLOR_METODO = {
-  Median:   getComputedStyle(document.documentElement).getPropertyValue('--c-median').trim(),
-  Huber:    getComputedStyle(document.documentElement).getPropertyValue('--c-huber').trim(),
-  Myriad:   getComputedStyle(document.documentElement).getPropertyValue('--c-myriad').trim(),
-  RoMedian: getComputedStyle(document.documentElement).getPropertyValue('--c-romedian').trim(),
-  RoHuber:  getComputedStyle(document.documentElement).getPropertyValue('--c-rohuber').trim()
+  'MoR-Median': getComputedStyle(document.documentElement).getPropertyValue('--c-median').trim(),
+  'MoR-Huber':  getComputedStyle(document.documentElement).getPropertyValue('--c-huber').trim(),
+  'Myriad':     getComputedStyle(document.documentElement).getPropertyValue('--c-myriad').trim(),
+  'RoS-Median': getComputedStyle(document.documentElement).getPropertyValue('--c-romedian').trim(),
+  'RoS-Huber':  getComputedStyle(document.documentElement).getPropertyValue('--c-rohuber').trim()
 };
+
 const COLOR_FALLBACK = ['#0e6b70','#c9722e','#5b8c5a','#6b5b95','#b5485d','#3f6fa8'];
 
 const fmt = new Intl.NumberFormat('es-ES');
